@@ -23,6 +23,8 @@ import { SHIP_ShipmentService } from '../shipment.service';
 })
 export class ShipmentDetailPage extends PageBase {
 	//m3Mask = ['PPP-PPP', this.pattern];
+	private readonly lastWarehouseKey = 'SHIP_Shipment_IDWarehouse';
+	private warehouseTouched = false;
 	initItem = null;
 	vehicleList = [];
 	statusList = [];
@@ -87,6 +89,9 @@ export class ShipmentDetailPage extends PageBase {
 			Debt: new FormControl({ value: '', disabled: true }),
 			//OrderLines: new FormArray([])
 		});
+		if (!this.id || this.id == '0') {
+			this.applyRememberedWarehouse();
+		}
 	}
 
 	preLoadData(event) {
@@ -169,6 +174,7 @@ export class ShipmentDetailPage extends PageBase {
 			this.loadSelectedOrders();
 			this.loadSelectedDebtOrders();
 		} else {
+			this.applyRememberedWarehouse();
 			if (this.initItem) {
 				setTimeout(() => {
 					if (this.initItem.DeliveryDate) {
@@ -185,6 +191,28 @@ export class ShipmentDetailPage extends PageBase {
 
 		super.loadedData(event);
 		this.item.CoordinateList = Array.isArray(this.item.Orders) ? [...this.item.Orders] : [];
+	}
+
+	applyRememberedWarehouse() {
+		if (this.item?.Id || this.warehouseTouched) {
+			return Promise.resolve();
+		}
+		return this.env.getStorage(this.lastWarehouseKey).then((id) => {
+			const warehouseId = Number(id);
+			if (!warehouseId || this.warehouseTouched || this.item?.Id) {
+				return;
+			}
+			this.formGroup.get('IDWarehouse').setValue(warehouseId);
+		});
+	}
+
+	rememberWarehouse() {
+		const warehouseId = Number(this.formGroup.get('IDWarehouse').value);
+		this.warehouseTouched = true;
+		if (warehouseId > 0 && !this.item?.Id) {
+			this.env.setStorage(this.lastWarehouseKey, warehouseId, { enable: true, timeToLive: 365 * 24 * 60 });
+		}
+		this.saveChange();
 	}
 
 	segmentView = 's1';
