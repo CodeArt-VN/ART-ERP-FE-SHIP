@@ -3,7 +3,7 @@ import { NavController, ModalController, LoadingController, AlertController, Pop
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
-import { SALE_OrderProvider, HRM_StaffProvider, SHIP_VehicleProvider, BRA_BranchProvider } from 'src/app/services/static/services.service';
+import { SALE_OrderProvider, HRM_StaffProvider, SHIP_VehicleProvider } from 'src/app/services/static/services.service';
 import { FormBuilder, Validators, FormControl } from '@angular/forms';
 import { CommonService } from 'src/app/services/core/common.service';
 import { NgSelectConfig } from '@ng-select/ng-select';
@@ -30,13 +30,11 @@ export class ShipmentDetailPage extends PageBase {
 	branch = null;
 	SelectedOrderList = [];
 	SelectedDebtOrderList = [];
-	wareHouseList = [];
 
 	constructor(
 		public pageProvider: SHIP_ShipmentService,
 		public vehicleProvider: SHIP_VehicleProvider,
 		public saleOrderProvider: SALE_OrderProvider,
-		public branchProvider: BRA_BranchProvider,
 		public staffProvider: HRM_StaffProvider,
 
 		public popoverCtrl: PopoverController,
@@ -112,9 +110,6 @@ export class ShipmentDetailPage extends PageBase {
 			});
 			super.preLoadData(event);
 		});
-		this.branchProvider.read({ Type: 'Warehouse' }).then((response) => {
-			this.wareHouseList = response['data'];
-		});
 	}
 
 	loadedData(event) {
@@ -189,7 +184,7 @@ export class ShipmentDetailPage extends PageBase {
 		}
 
 		super.loadedData(event);
-		this.item.CoordinateList = [...this.item.Orders];
+		this.item.CoordinateList = Array.isArray(this.item.Orders) ? [...this.item.Orders] : [];
 	}
 
 	segmentView = 's1';
