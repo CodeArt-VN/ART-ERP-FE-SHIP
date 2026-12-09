@@ -4,9 +4,8 @@ import { AlertController, LoadingController, ModalController, NavController, Pla
 import { PageBase } from 'src/app/page-base';
 import { BarcodeScannerService } from 'src/app/services/util/barcode-scanner.service';
 import { EnvService } from 'src/app/services/core/env.service';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 import { lib } from 'src/app/services/static/global-functions';
-import { SHIP_ShipmentProvider } from 'src/app/services/static/services.service';
+import { SHIP_ShipmentService } from '../.services/shipment.service';
 
 @Component({
 	selector: 'app-delivery',
@@ -19,7 +18,7 @@ export class DeliveryPage extends PageBase {
 	sheets = [];
 	isShowAll = false;
 	constructor(
-		public pageProvider: SHIP_ShipmentProvider,
+		public pageProvider: SHIP_ShipmentService,
 		public scanner: BarcodeScannerService,
 		public modalController: ModalController,
 		public popoverCtrl: PopoverController,
@@ -99,15 +98,8 @@ export class DeliveryPage extends PageBase {
 	}
 
 	loadFromServer(event) {
-		let apiPath = {
-			method: 'GET',
-			url: function () {
-				return ApiSetting.apiDomain('SHIP/Shipment/DeliveryShipment');
-			},
-		};
-		this.pageProvider.commonService
-			.connect(apiPath.method, apiPath.url(), this.query)
-			.toPromise()
+		this.pageProvider
+			.deliveryShipment(this.query)
 			.then((resp: any) => {
 				const nextSheets = Array.isArray(resp) ? resp : [];
 				this.sheets = nextSheets;
@@ -130,26 +122,13 @@ export class DeliveryPage extends PageBase {
 	}
 
 	saveAllChange() {
-		let apiDeliveryOrderPath = {
-			method: 'PUT',
-			url: function () {
-				return ApiSetting.apiDomain('SHIP/Shipment/DeliveryAnOrder');
-			},
-		};
-		let apiDeliveryCollectedDebtPath = {
-			method: 'PUT',
-			url: function () {
-				return ApiSetting.apiDomain('SHIP/Shipment/DeliveryCollectedDebt');
-			},
-		};
-
 		let ToDoList = [];
 		for (let i = 0; i < this.changedItems.length; i++) {
 			const c = this.changedItems[i];
 			if (c.IsDebt) {
-				ToDoList.push(this.pageProvider.commonService.connect(apiDeliveryCollectedDebtPath.method, apiDeliveryCollectedDebtPath.url(), c).toPromise());
+				ToDoList.push(this.pageProvider.deliveryCollectedDebt(c));
 			} else {
-				ToDoList.push(this.pageProvider.commonService.connect(apiDeliveryOrderPath.method, apiDeliveryOrderPath.url(), c).toPromise());
+				ToDoList.push(this.pageProvider.deliveryAnOrder(c));
 			}
 		}
 

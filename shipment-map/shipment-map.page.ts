@@ -2,9 +2,9 @@ import { Component } from '@angular/core';
 import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
-import { BRA_BranchProvider, SALE_OrderProvider, SHIP_ShipmentProvider, WMS_OutboundOrderProvider } from 'src/app/services/static/services.service';
+import { BRA_BranchProvider, SALE_OrderProvider, WMS_OutboundOrderProvider } from 'src/app/services/static/services.service';
+import { SHIP_ShipmentService } from '../.services/shipment.service';
 import { Location } from '@angular/common';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 import { lib } from 'src/app/services/static/global-functions';
 import QRCode from 'qrcode';
 
@@ -19,7 +19,7 @@ export class ShipmentMapPage extends PageBase {
 	colors = lib.Colors;
 
 	constructor(
-		public pageProvider: SHIP_ShipmentProvider,
+		public pageProvider: SHIP_ShipmentService,
 		public outboundProvider: WMS_OutboundOrderProvider,
 		public branchProvider: BRA_BranchProvider,
 		public modalController: ModalController,
@@ -39,9 +39,7 @@ export class ShipmentMapPage extends PageBase {
 	}
 
 	loadData(event) {
-		this.pageProvider.apiPath.getList.url = function () {
-			return ApiSetting.apiDomain('SHIP/Shipment/List');
-		};
+		this.pageProvider.enableShipmentListRead();
 		super.loadData(event);
 	}
 
@@ -82,9 +80,8 @@ export class ShipmentMapPage extends PageBase {
 			.then((loading) => {
 				loading.present();
 				this.submitAttempt = true;
-				this.pageProvider.commonService
-					.connect('GET', 'SHIP/Shipment/MapData', docQuery)
-					.toPromise()
+				this.pageProvider
+					.mapData(docQuery)
 					.then((resp: any) => {
 						this.shipemntList = resp;
 						for (let i = 0; i < resp.length; i++) {

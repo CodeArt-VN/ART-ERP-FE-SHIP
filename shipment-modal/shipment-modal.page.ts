@@ -3,7 +3,7 @@ import { NavController, ModalController, NavParams, LoadingController, AlertCont
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
-import { SALE_OrderProvider } from 'src/app/services/static/services.service';
+import { SALE_OrderService } from 'src/app/pages/SALE/.services/sale-order.service';
 import { FormBuilder } from '@angular/forms';
 import { lib } from 'src/app/services/static/global-functions';
 import { ApiSetting } from 'src/app/services/static/api-setting';
@@ -18,7 +18,7 @@ export class ShipmentModalPage extends PageBase {
 	@Input() selectedIds: any[] = [];
 	@Input() canViewAllOrders = false;
 	constructor(
-		public pageProvider: SALE_OrderProvider,
+		public pageProvider: SALE_OrderService,
 		public env: EnvService,
 		public navCtrl: NavController,
 		public route: ActivatedRoute,
@@ -51,9 +51,8 @@ export class ShipmentModalPage extends PageBase {
 		//this.query.IgnoredBranch = true;
 		this.query.Status = 'Approved';
 
-		this.pageProvider.commonService
-			.connect('GET', 'SALE/Order/ShippingList', this.query)
-			.toPromise()
+		this.pageProvider
+			.shippingList(this.query)
 			.then((result: any) => {
 				if (result.length == 0) {
 					this.pageConfig.isEndOfData = true;

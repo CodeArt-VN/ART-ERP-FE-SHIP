@@ -2,9 +2,9 @@ import { Component } from '@angular/core';
 import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
-import { BRA_BranchProvider, SHIP_ShipmentProvider } from 'src/app/services/static/services.service';
+import { BRA_BranchProvider } from 'src/app/services/static/services.service';
+import { SHIP_ShipmentService } from '../.services/shipment.service';
 import { Location } from '@angular/common';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 import { lib } from 'src/app/services/static/global-functions';
 import QRCode from 'qrcode';
 import { ActivatedRoute } from '@angular/router';
@@ -19,7 +19,7 @@ export class DeliveryNotePage extends PageBase {
 	branchList = [];
 
 	constructor(
-		public pageProvider: SHIP_ShipmentProvider,
+		public pageProvider: SHIP_ShipmentService,
 		public branchProvider: BRA_BranchProvider,
 		public modalController: ModalController,
 		public popoverCtrl: PopoverController,
@@ -39,9 +39,7 @@ export class DeliveryNotePage extends PageBase {
 	}
 
 	loadData(event) {
-		this.pageProvider.apiPath.getList.url = function () {
-			return ApiSetting.apiDomain('SHIP/Shipment/List');
-		};
+		this.pageProvider.enableShipmentListRead();
 		super.loadData(event);
 	}
 
@@ -81,13 +79,6 @@ export class DeliveryNotePage extends PageBase {
 
 		this.submitAttempt = true;
 
-		let apiPath = {
-			method: 'GET',
-			url: function () {
-				return ApiSetting.apiDomain('SHIP/Shipment/PickingList2');
-			},
-		};
-
 		this.loadingController
 			.create({
 				cssClass: 'my-custom-class',
@@ -96,9 +87,8 @@ export class DeliveryNotePage extends PageBase {
 			.then((loading) => {
 				loading.present();
 
-				this.pageProvider.commonService
-					.connect(apiPath.method, apiPath.url(), docQuery)
-					.toPromise()
+				this.pageProvider
+					.pickingList2(docQuery)
 					.then((resp: any) => {
 						this.sheets = resp;
 

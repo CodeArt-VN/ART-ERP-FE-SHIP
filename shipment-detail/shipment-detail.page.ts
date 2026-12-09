@@ -9,11 +9,10 @@ import { CommonService } from 'src/app/services/core/common.service';
 import { NgSelectConfig } from '@ng-select/ng-select';
 import { concat, of, Subject } from 'rxjs';
 import { catchError, distinctUntilChanged, switchMap, tap } from 'rxjs/operators';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 import { lib } from 'src/app/services/static/global-functions';
 import { ShipmentModalPage } from '../shipment-modal/shipment-modal.page';
 import { ShipmentDebtPickerModalPage } from '../shipment-debt-picker-modal/shipment-debt-picker-modal.page';
-import { SHIP_ShipmentService } from '../shipment.service';
+import { SHIP_ShipmentService } from '../.services/shipment.service';
 
 @Component({
 	selector: 'app-shipment-detail',
@@ -95,13 +94,6 @@ export class ShipmentDetailPage extends PageBase {
 	}
 
 	preLoadData(event) {
-		//Change to custome API
-		this.pageProvider.apiPath.postItem.url = function () {
-			return ApiSetting.apiDomain('SALE/Order/Add');
-		};
-		this.pageProvider.apiPath.putItem.url = function (id) {
-			return ApiSetting.apiDomain('SALE/Order/Update/') + id;
-		};
 		this.env.getStatus('ShipmentStatus').then((data) => {
 			this.statusList = data;
 		});
@@ -118,13 +110,6 @@ export class ShipmentDetailPage extends PageBase {
 	}
 
 	loadedData(event) {
-		this.pageProvider.apiPath.postItem.url = function () {
-			return ApiSetting.apiDomain('SHIP/Shipment/Add');
-		};
-		this.pageProvider.apiPath.putItem.url = function (id) {
-			return ApiSetting.apiDomain('SHIP/Shipment/Update/') + id;
-		};
-
 		if (this.item.Id) {
 			let blockedStatus = [
 				//301	, //	Đã phân tài	31
@@ -569,12 +554,6 @@ export class ShipmentDetailPage extends PageBase {
 	}
 
 	delete() {
-		this.pageProvider.apiPath.delItem = {
-			method: 'DELETE',
-			url: function (id) {
-				return ApiSetting.apiDomain('SHIP/Shipment/Delete/') + id;
-			},
-		};
 		super.delete();
 	}
 

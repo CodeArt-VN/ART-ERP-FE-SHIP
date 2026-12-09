@@ -17,9 +17,9 @@ import { CommonService } from 'src/app/services/core/common.service';
 import { NgSelectConfig } from '@ng-select/ng-select';
 import { concat, of, Subject } from 'rxjs';
 import { catchError, distinctUntilChanged, switchMap, tap } from 'rxjs/operators';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 import { lib } from 'src/app/services/static/global-functions';
 import { Geolocation } from '@capacitor/geolocation';
+import { SHIP_ShipmentService } from '../.services/shipment.service';
 
 @Component({
 	selector: 'app-delivery-detail',
@@ -81,6 +81,7 @@ export class DeliveryDetailPage extends PageBase {
 
 	constructor(
 		public pageProvider: SHIP_ShipmentDetailProvider,
+		public shipmentService: SHIP_ShipmentService,
 		public orderDetailProvider: SALE_OrderDetailProvider,
 		public branchProvider: BRA_BranchProvider,
 		public contactProvider: CRM_ContactProvider,
@@ -607,13 +608,6 @@ export class DeliveryDetailPage extends PageBase {
 	}
 
 	UpdatePosition() {
-		let apiPath = {
-			method: 'PUT',
-			url: function () {
-				return ApiSetting.apiDomain('SHIP/Shipment/DeliveryUpdatePosition');
-			},
-		};
-
 		Geolocation.getCurrentPosition()
 			.then((resp) => {
 				this.item.position = 'lat: ' + resp.coords.latitude + ', long: ' + resp.coords.longitude;
@@ -623,9 +617,8 @@ export class DeliveryDetailPage extends PageBase {
 					Lat: resp.coords.latitude,
 					Long: resp.coords.longitude,
 				};
-				this.pageProvider.commonService
-					.connect(apiPath.method, apiPath.url(), c)
-					.toPromise()
+				this.shipmentService
+					.deliveryUpdatePosition(c)
 					.then((res) => {
 						this.env.showMessage('Coordinates updated');
 					});

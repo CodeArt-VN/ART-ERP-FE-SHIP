@@ -4,8 +4,7 @@ import { EnvService } from 'src/app/services/core/env.service';
 import { NavController, AlertController, PopoverController } from '@ionic/angular';
 import { lib } from 'src/app/services/static/global-functions';
 import { PopoverPage } from '../../SYS/popover/popover.page';
-import { ApiSetting } from 'src/app/services/static/api-setting';
-import { SHIP_ShipmentProvider } from 'src/app/services/static/services.service';
+import { SHIP_ShipmentService } from '../.services/shipment.service';
 import { EVENT_TYPE } from 'src/app/services/static/event-type';
 
 @Component({
@@ -32,7 +31,7 @@ export class DeliveryReviewPage extends PageBase {
 	};
 
 	constructor(
-		public pageProvider: SHIP_ShipmentProvider,
+		public pageProvider: SHIP_ShipmentService,
 		public env: EnvService,
 		public popoverCtrl: PopoverController,
 		public alertCtrl: AlertController,
@@ -343,16 +342,8 @@ export class DeliveryReviewPage extends PageBase {
 			LostRemark: LostRemark,
 		};
 
-		let apiPath = {
-			method: 'PUT',
-			url: function (id) {
-				return ApiSetting.apiDomain('SHIP/Shipment/ShipmentFinished/' + id);
-			},
-		};
-
-		this.pageProvider.commonService
-			.connect(apiPath.method, apiPath.url(i.Id), data)
-			.toPromise()
+		this.pageProvider
+			.shipmentFinished(i.Id, data)
 			.then((resp: any) => {
 				if (resp.Error) {
 					console.log(resp);
@@ -409,15 +400,6 @@ export class DeliveryReviewPage extends PageBase {
 	}
 
 	readData() {
-		let apiPath = {
-			method: 'GET',
-			url: function () {
-				return ApiSetting.apiDomain('RPT/SHIP/DailyReport');
-			},
-		};
-
-		//this.query.IgnoredBranch = false;
-
-		return this.pageProvider.commonService.connect(apiPath.method, apiPath.url(), this.query).toPromise();
+		return this.pageProvider.dailyReport(this.query);
 	}
 }

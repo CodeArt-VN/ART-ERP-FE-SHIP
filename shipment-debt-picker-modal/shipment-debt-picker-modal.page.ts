@@ -3,10 +3,9 @@ import { NavController, ModalController, NavParams, LoadingController, AlertCont
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
-import { SALE_OrderProvider } from 'src/app/services/static/services.service';
 import { FormBuilder } from '@angular/forms';
 import { lib } from 'src/app/services/static/global-functions';
-import { ApiSetting } from 'src/app/services/static/api-setting';
+import { SALE_OrderService } from '../../SALE/.services/sale-order.service';
 
 @Component({
 	selector: 'app-shipment-debt-picker-modal',
@@ -18,7 +17,7 @@ export class ShipmentDebtPickerModalPage extends PageBase {
 	@Input() selectedIds: any[] = [];
 	@Input() canViewAllOrders = false;
 	constructor(
-		public pageProvider: SALE_OrderProvider,
+		public pageProvider: SALE_OrderService,
 		public env: EnvService,
 		public navCtrl: NavController,
 		public route: ActivatedRoute,
@@ -36,15 +35,13 @@ export class ShipmentDebtPickerModalPage extends PageBase {
 	}
 
 	preLoadData(event) {
+		this.pageProvider.useDebtList();
 		// this.sort.Id = 'Id';
 		this.sortToggle('Id', true);
 		super.preLoadData(event);
 	}
 
 	loadData(event) {
-		this.pageProvider.apiPath.getList.url = function () {
-			return ApiSetting.apiDomain('SALE/Order/DebtList');
-		};
 		this.query.Take = 2000;
 		//this.query.IgnoredBranch = true;
 		this.query.ShowDebt = 'IsNotInProgress';

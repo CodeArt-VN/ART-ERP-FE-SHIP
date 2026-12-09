@@ -2,8 +2,8 @@ import { Component, ViewChild } from '@angular/core';
 import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
-import { HRM_StaffProvider, SALE_OrderProvider, SHIP_ShipmentDetailProvider, SHIP_ShipmentProvider, SHIP_VehicleProvider } from 'src/app/services/static/services.service';
-import { ApiSetting } from 'src/app/services/static/api-setting';
+import { HRM_StaffProvider, SALE_OrderProvider, SHIP_ShipmentDetailProvider, SHIP_VehicleProvider } from 'src/app/services/static/services.service';
+import { SHIP_ShipmentService } from '../.services/shipment.service';
 import { lib } from 'src/app/services/static/global-functions';
 import { IonModal } from '@ionic/angular/common';
 import { ShipmentModalPage } from '../shipment-modal/shipment-modal.page';
@@ -26,7 +26,7 @@ export class ShipmentPage extends PageBase {
 	sellerList = [];
 
 	constructor(
-		public pageProvider: SHIP_ShipmentProvider,
+		public pageProvider: SHIP_ShipmentService,
 		public vehicleProvider: SHIP_VehicleProvider,
 		public staffProvider: HRM_StaffProvider,
 		public saleOrderProvider: SALE_OrderProvider,
@@ -74,8 +74,8 @@ export class ShipmentPage extends PageBase {
 		//this.query.IDStatus = '[301,302,303,304,305,306,329]';
 
 		this.pageConfig.sort = [{ Dimension: 'DeliveryDate', Order: 'DESC' }];
-		
-		
+		this.pageProvider.enableShipmentListRead();
+
 		this.env.getStatus('ShipmentStatus').then((data) => {
 			this.statusList = data;
 			super.preLoadData(event);
@@ -84,9 +84,6 @@ export class ShipmentPage extends PageBase {
 	}
 
 	loadData(event) {
-		this.pageProvider.apiPath.getList.url = function () {
-			return ApiSetting.apiDomain('SHIP/Shipment/List');
-		};
 		super.loadData(event);
 	}
 
@@ -121,7 +118,7 @@ export class ShipmentPage extends PageBase {
 		};
 
 		this.env
-			.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('PUT', 'SHIP/Shipment/AutoCreateShipment', dto).toPromise())
+			.showLoading('Please wait for a few moments', this.pageProvider.autoCreateShipment(dto))
 
 			.then(() => {
 				this.submitAttempt = false;
@@ -152,14 +149,8 @@ export class ShipmentPage extends PageBase {
 		}
 		this.submitAttempt = true;
 
-		this.pageProvider.apiPath.postImport.method = 'UPLOAD';
-		let url = 'SHIP/Shipment/importManualShipment?IDBranch=' + this.env.selectedBranch;
-		this.pageProvider.apiPath.postImport.url = function () {
-			return ApiSetting.apiDomain(url);
-		};
-
 		this.pageProvider
-			.import(event.target.files[0])
+			.importManualShipment(event.target.files[0], this.env.selectedBranch)
 			.then((response) => {
 				this.submitAttempt = false;
 				this.refresh();
@@ -174,14 +165,6 @@ export class ShipmentPage extends PageBase {
 
 	exportQuery: any = {};
 	exportAvailbleOrders() {
-		let apiPath = {
-			getExport: {
-				method: 'GET',
-				url: function () {
-					return ApiSetting.apiDomain('SHIP/Shipment/ExportAvailableOrdersForShipment/');
-				},
-			},
-		};
 		this.loadingController
 			.create({
 				cssClass: 'my-custom-class',
@@ -189,8 +172,8 @@ export class ShipmentPage extends PageBase {
 			})
 			.then((loading) => {
 				loading.present();
-				this.pageProvider.commonService
-					.export(apiPath, this.exportQuery)
+				this.pageProvider
+					.exportAvailableOrdersForShipment(this.exportQuery)
 					.then((response: any) => {
 						if (loading) loading.dismiss();
 						this.downloadURLContent(response);
@@ -203,16 +186,8 @@ export class ShipmentPage extends PageBase {
 	}
 
 	delete() {
-		this.pageProvider.apiPath.delItem = {
-			method: 'DELETE',
-			url: function (id) {
-				return ApiSetting.apiDomain('SHIP/Shipment/Delete/') + id;
-			},
-		};
 		super.delete(this.pageConfig.pageName);
 	}
-
-
 
 	/////////	// VRP (Vehicle Routing Problem) related methods
 	vrpReady = false;
@@ -319,7 +294,7 @@ export class ShipmentPage extends PageBase {
 			this.env
 				.showLoading(
 					'Allocating orders, please wait a moment',
-					this.pageProvider.commonService.connect('POST', 'SHIP/Shipment/VRPCalc', this.vrpInputDTO).toPromise()
+					this.pageProvider.vrpCalc(this.vrpInputDTO)
 				)
 				.then((response) => {
 					this.vrpOutputDTO = response;
@@ -433,7 +408,7 @@ export class ShipmentPage extends PageBase {
 			this.env
 				.showLoading(
 					'Updating, please wait a moment',
-					this.pageProvider.commonService.connect('POST', 'SHIP/Shipment/CreateShipmentFromVRPCalc', this.vrpOutputDTO).toPromise()
+					this.pageProvider.createShipmentFromVRPCalc(this.vrpOutputDTO)
 				)
 				.then((response) => {
 					this.env.showMessage('Shipment allocation saved', 'success');

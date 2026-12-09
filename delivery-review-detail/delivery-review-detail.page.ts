@@ -2,9 +2,8 @@ import { Component } from '@angular/core';
 import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
-import { SHIP_ShipmentProvider } from 'src/app/services/static/services.service';
 import { Location } from '@angular/common';
-import { ApiSetting } from 'src/app/services/static/api-setting';
+import { SHIP_ShipmentService } from '../.services/shipment.service';
 import { lib } from 'src/app/services/static/global-functions';
 import QRCode from 'qrcode';
 import { ActivatedRoute } from '@angular/router';
@@ -17,7 +16,7 @@ import { ActivatedRoute } from '@angular/router';
 })
 export class DeliveryReviewDetailPage extends PageBase {
 	constructor(
-		public pageProvider: SHIP_ShipmentProvider,
+		public pageProvider: SHIP_ShipmentService,
 
 		public modalController: ModalController,
 		public alertCtrl: AlertController,
@@ -51,13 +50,6 @@ export class DeliveryReviewDetailPage extends PageBase {
 			IgnoredBranch: true,
 		};
 
-		let apiPath = {
-			method: 'GET',
-			url: function () {
-				return ApiSetting.apiDomain('SHIP/Shipment/ShipmentReview');
-			},
-		};
-
 		this.loadingController
 			.create({
 				cssClass: 'my-custom-class',
@@ -66,9 +58,8 @@ export class DeliveryReviewDetailPage extends PageBase {
 			.then((loading) => {
 				loading.present();
 
-				this.pageProvider.commonService
-					.connect(apiPath.method, apiPath.url(), docQuery)
-					.toPromise()
+				this.pageProvider
+					.shipmentReview(docQuery)
 					.then((resp: any) => {
 						for (let si = 0; si < resp.length; si++) {
 							const s = resp[si];
