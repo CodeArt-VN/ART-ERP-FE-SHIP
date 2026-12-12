@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Input, OnInit, AfterViewInit, OnChanges, SimpleChanges } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnInit, AfterViewInit, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { map, catchError, shareReplay, take } from 'rxjs/operators';
@@ -9,6 +9,7 @@ import { lib } from 'src/app/services/static/global-functions';
 	selector: 'app-review-vrp',
 	templateUrl: './review-vrp.component.html',
 	styleUrls: ['./review-vrp.component.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ReviewVRPComponent implements OnInit, OnChanges, AfterViewInit {
@@ -143,13 +144,11 @@ export class ReviewVRPComponent implements OnInit, OnChanges, AfterViewInit {
 		// update shipments on change
 		this.shipments = this.vrpData.Shipments || [];
 		// Update the loadMarkers method to assign _color using modulo operation
-		this.uniqueVehicles = [...new Set(this.shipments.map((s) => s.IDVehicle))].map(
-			(vehicleId) => {
-				const vehicle = this.vehicleList?.find((v) => v.Id === vehicleId) || { Id: vehicleId, Name: `Id ${vehicleId}` };
-				vehicle._color = (vehicleId % 98) + 2; // Assign _color using modulo operation
-				return vehicle;
-			}
-		);
+		this.uniqueVehicles = [...new Set(this.shipments.map((s) => s.IDVehicle))].map((vehicleId) => {
+			const vehicle = this.vehicleList?.find((v) => v.Id === vehicleId) || { Id: vehicleId, Name: `Id ${vehicleId}` };
+			vehicle._color = (vehicleId % 98) + 2; // Assign _color using modulo operation
+			return vehicle;
+		});
 
 		this.renderRoutes();
 	}
@@ -188,8 +187,7 @@ export class ReviewVRPComponent implements OnInit, OnChanges, AfterViewInit {
 					const path = polyline.getPath().getArray();
 					if (
 						path.length === 2 &&
-						((path[0].lat() === warehouseLat && path[0].lng() === warehouseLng) ||
-							(path[1].lat() === warehouseLat && path[1].lng() === warehouseLng))
+						((path[0].lat() === warehouseLat && path[0].lng() === warehouseLng) || (path[1].lat() === warehouseLat && path[1].lng() === warehouseLng))
 					) {
 						const isVisible = polyline.getVisible();
 						polyline.setVisible(!isVisible);
@@ -306,10 +304,10 @@ export class ReviewVRPComponent implements OnInit, OnChanges, AfterViewInit {
 		// Generate and display the legend after the map is initialized
 		this.generateLegend();
 	}
-	
+
 	openInfo(marker: google.maps.Marker, m: any) {
 		const { shipmentIndex, pointIndex, pt } = m.data;
-		let order:any = this.selectedSOList.find((o) => o.Id === pt.IDOrder);
+		let order: any = this.selectedSOList.find((o) => o.Id === pt.IDOrder);
 		if (!order) {
 			order = this.selectedDebtList.find((o) => o.Id === pt.IDOrder);
 			if (order) order._isDebt = true; // Mark as debt order
@@ -344,21 +342,24 @@ export class ReviewVRPComponent implements OnInit, OnChanges, AfterViewInit {
 		<div class="ion-padding">
 			<h5 style="color: var(--ion-color-primary);">ĐIỂM GIAO NHẬN</h5>
 
-			${order ? `<div class="c-control">
+			${
+				order
+					? `<div class="c-control">
 			<h6>
 				${order.CustomerName || ''} 
-				<small>${order.PhoneNumber ? 'Phone: ' +order.PhoneNumber : ''}</small>
+				<small>${order.PhoneNumber ? 'Phone: ' + order.PhoneNumber : ''}</small>
 				${order._isDebt ? '<span style="color: var(--ion-color-danger);"> (thu nợ ' + order.DebtText + ')</span>' : ''}
 			</h6>
 			<span>${
-				order.AddressLine1 
-				+ (order.AddressLine2 ? ', ' + order.AddressLine2 : '') 
-				+ (order.Ward ? ', ' + order.Ward : '') 
-				+ (order.District ? ', ' + order.District : '')
-				+ (order.Province ? ', ' + order.Province : '')
+				order.AddressLine1 +
+				(order.AddressLine2 ? ', ' + order.AddressLine2 : '') +
+				(order.Ward ? ', ' + order.Ward : '') +
+				(order.District ? ', ' + order.District : '') +
+				(order.Province ? ', ' + order.Province : '')
 			}</span>
-			</div>` 
-			: ''}
+			</div>`
+					: ''
+			}
 
 			<div class="c-control">
 				<label class="c-label" for="vehicle-trip-select">

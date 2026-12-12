@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef, Input } from '@angular/core';
-import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, Input, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -12,6 +12,7 @@ import { ApiSetting } from 'src/app/services/static/api-setting';
 	selector: 'app-shipment-modal',
 	templateUrl: './shipment-modal.page.html',
 	styleUrls: ['./shipment-modal.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ShipmentModalPage extends PageBase {
@@ -51,15 +52,13 @@ export class ShipmentModalPage extends PageBase {
 		//this.query.IgnoredBranch = true;
 		this.query.Status = 'Approved';
 
-		this.pageProvider
-			.shippingList(this.query)
-			.then((result: any) => {
-				if (result.length == 0) {
-					this.pageConfig.isEndOfData = true;
-				}
-				this.items = result;
-				this.loadedData(null);
-			});
+		this.pageProvider.shippingList(this.query).then((result: any) => {
+			if (result.length == 0) {
+				this.pageConfig.isEndOfData = true;
+			}
+			this.items = result;
+			this.loadedData(null);
+		});
 	}
 
 	quickSelectChange(type) {

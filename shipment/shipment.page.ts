@@ -1,5 +1,5 @@
-import { Component, ViewChild } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { HRM_StaffProvider, SALE_OrderProvider, SHIP_ShipmentDetailProvider, SHIP_VehicleProvider } from 'src/app/services/static/services.service';
@@ -13,6 +13,7 @@ import { ShipmentDebtPickerModalPage } from '../shipment-debt-picker-modal/shipm
 	selector: 'app-shipment',
 	templateUrl: 'shipment.page.html',
 	styleUrls: ['shipment.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ShipmentPage extends PageBase {
@@ -55,7 +56,7 @@ export class ShipmentPage extends PageBase {
 					if (a.getDate() == b.getDate() && a.getMonth() == b.getMonth() && a.getFullYear() == b.getFullYear()) {
 						return null;
 					}
-					return  lib.dateFormat(record.DeliveryDate, 'yyyy-mm-dd') ;
+					return lib.dateFormat(record.DeliveryDate, 'yyyy-mm-dd');
 				},
 			},
 		];
@@ -90,8 +91,8 @@ export class ShipmentPage extends PageBase {
 	loadedData(event) {
 		this.items.forEach((i) => {
 			i._Status = this.statusList.find((d) => d.Id == i.IDStatus);
-			i.ProductWeight = Math.round(i.ProductWeight / 100)/10; 
-			i.ProductDimensions = Math.round(i.ProductDimensions / 10 ** 5)/10; // Convert to m3
+			i.ProductWeight = Math.round(i.ProductWeight / 100) / 10;
+			i.ProductDimensions = Math.round(i.ProductDimensions / 10 ** 5) / 10; // Convert to m3
 		});
 		super.loadedData(event);
 
@@ -292,10 +293,7 @@ export class ShipmentPage extends PageBase {
 		if (event.detail.role === 'confirm') {
 			// Handle the confirmed data here
 			this.env
-				.showLoading(
-					'Allocating orders, please wait a moment',
-					this.pageProvider.vrpCalc(this.vrpInputDTO)
-				)
+				.showLoading('Allocating orders, please wait a moment', this.pageProvider.vrpCalc(this.vrpInputDTO))
 				.then((response) => {
 					this.vrpOutputDTO = response;
 					console.log('VRP Output:', this.vrpOutputDTO);
@@ -406,10 +404,7 @@ export class ShipmentPage extends PageBase {
 		if (event.detail.role === 'confirm') {
 			// Handle the confirmed data here
 			this.env
-				.showLoading(
-					'Updating, please wait a moment',
-					this.pageProvider.createShipmentFromVRPCalc(this.vrpOutputDTO)
-				)
+				.showLoading('Updating, please wait a moment', this.pageProvider.createShipmentFromVRPCalc(this.vrpOutputDTO))
 				.then((response) => {
 					this.env.showMessage('Shipment allocation saved', 'success');
 					this.refresh();
