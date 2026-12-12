@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
-import { NavController, ModalController, LoadingController, AlertController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, LoadingController, AlertController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -25,6 +25,7 @@ import { SHIP_ShipmentService } from '../.services/shipment.service';
 	selector: 'app-delivery-detail',
 	templateUrl: './delivery-detail.page.html',
 	styleUrls: ['./delivery-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class DeliveryDetailPage extends PageBase {
@@ -617,11 +618,9 @@ export class DeliveryDetailPage extends PageBase {
 					Lat: resp.coords.latitude,
 					Long: resp.coords.longitude,
 				};
-				this.shipmentService
-					.deliveryUpdatePosition(c)
-					.then((res) => {
-						this.env.showMessage('Coordinates updated');
-					});
+				this.shipmentService.deliveryUpdatePosition(c).then((res) => {
+					this.env.showMessage('Coordinates updated');
+				});
 
 				//console.log(resp.coords);
 				// resp.coords.latitude

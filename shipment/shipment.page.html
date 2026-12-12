@@ -5,52 +5,47 @@
 			{{'Dispatch shipments' | translate}}
 		</ion-button>
 		<!-- <ion-button tollbarSelected id="openReviewVRP" fill="outline"  (click)="openReviewShipments()" color="danger">
-			<ion-icon slot="start" name="map"></ion-icon>
-			{{'View plan on map' | translate}}
-		</ion-button> -->
+    <ion-icon slot="start" name="map"></ion-icon>
+    {{'View plan on map' | translate}}
+  </ion-button> -->
 	</app-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true" appScrollbarTheme class="scrollx" [ngClass]="{withFeature: pageConfig.isShowFeature}">
-	<ion-fab *ngIf="pageConfig.isShowFeature" class="feature" [ngClass]="{'ion-hide-md-down': !pageConfig.isSubActive}" vertical="top" horizontal="end" slot="fixed">
+	@if (pageConfig.isShowFeature) {
+	<ion-fab class="feature" [ngClass]="{'ion-hide-md-down': !pageConfig.isSubActive}" vertical="top" horizontal="end" slot="fixed">
 		<!-- <ion-list>
-			<ion-list-header lines="inset">
-				<ion-label>Lịch giao hàng</ion-label>
-				<ion-button size="small" (click)="addNewShipment()">
-					<ion-icon slot="icon-only" name="add"></ion-icon>
-				</ion-button>
-			</ion-list-header>
-
-			<ion-item lines="inset" *ngFor="let i of shipmentList">
-				<ion-label class="ion-text-wrap">
-					<ion-text color="primary">
-						<h3>{{i.VehicleName}} - {{i.ShipperName}}</h3>
-					</ion-text>
-					<p>{{i.DeliveryDateText}}</p>
-				</ion-label>
-				<ion-button (click)="showShipment(i)" [fill]="(item && item.Id == i.Id)? 'solid' : 'outline'">
-					{{i.OrderIds.length}} đơn
-				</ion-button>
-			</ion-item>
-		</ion-list>
-
-
-		<div *ngIf="item">
-			<ion-list-header lines="inset">
-				<ion-label>Phân tài</ion-label>
-				<ion-button size="small" *ngIf="item">{{item.OrderIds.length }} đơn</ion-button>
-			</ion-list-header>
-
-			<div class="ion-padding">
-				<div class="c-control">
-				</div>
-
-				<div class="c-control" (click)="saveShipment()">
-					<ion-button [disabled]="submitAttempt" color="primary" expand="block">Phân tài cho {{selectedItems.length}} đơn đang chọn</ion-button>
-				</div>
-			</div>
-		</div> -->
-
+      <ion-list-header lines="inset">
+        <ion-label>Lịch giao hàng</ion-label>
+        <ion-button size="small" (click)="addNewShipment()">
+          <ion-icon slot="icon-only" name="add"></ion-icon>
+        </ion-button>
+      </ion-list-header>
+      <ion-item lines="inset" *ngFor="let i of shipmentList">
+        <ion-label class="ion-text-wrap">
+          <ion-text color="primary">
+            <h3>{{i.VehicleName}} - {{i.ShipperName}}</h3>
+          </ion-text>
+          <p>{{i.DeliveryDateText}}</p>
+        </ion-label>
+        <ion-button (click)="showShipment(i)" [fill]="(item && item.Id == i.Id)? 'solid' : 'outline'">
+          {{i.OrderIds.length}} đơn
+        </ion-button>
+      </ion-item>
+    </ion-list>
+    <div *ngIf="item">
+      <ion-list-header lines="inset">
+        <ion-label>Phân tài</ion-label>
+        <ion-button size="small" *ngIf="item">{{item.OrderIds.length }} đơn</ion-button>
+      </ion-list-header>
+      <div class="ion-padding">
+        <div class="c-control">
+        </div>
+        <div class="c-control" (click)="saveShipment()">
+          <ion-button [disabled]="submitAttempt" color="primary" expand="block">Phân tài cho {{selectedItems.length}} đơn đang chọn</ion-button>
+        </div>
+      </div>
+    </div> -->
 		<div>
 			<ion-list-header lines="inset">
 				<ion-label color="dark">{{'Dispatch shipments' | translate}}</ion-label>
@@ -58,19 +53,16 @@
 					<ion-icon slot="icon-only" [name]="exportQuery.ExpectedDeliveryDate=='' ? 'funnel-outline' : 'funnel'"></ion-icon>
 				</ion-button>
 			</ion-list-header>
-
 			<div class="ion-padding">
-				<div class="c-control" *ngIf="exportQuery.ExpectedDeliveryDate!=''">
+				@if (exportQuery.ExpectedDeliveryDate!='') {
+				<div class="c-control">
 					<label class="c-label" for="OrderDate">{{'Expected delivery date' | translate}}</label>
 					<input class="c-input" [(ngModel)]="exportQuery.ExpectedDeliveryDate" id="OrderDate" type="date" />
-
 					<br />
-
 					<input [(ngModel)]="exportQuery.IsAllOrders" class="c-checkbox" id="IsAllOrders" type="checkbox" />
-
 					<label class="c-label checkbox" for="IsAllOrders"> {{'Export orders allocated for delivery' | translate}} </label>
 				</div>
-
+				}
 				<div class="c-control">
 					<ion-button
 						(click)="exportAvailbleOrders()"
@@ -82,49 +74,55 @@
 						>{{'Export' | translate}}</ion-button
 					>
 					<ion-button (click)="importManualShipment()" [disabled]="submitAttempt" color="primary" fill="outline" expand="block">{{'Import' | translate}}</ion-button>
-
 					<input class="hide-all" #importfile2 type="file" accept=".xlsx" (change)="import2($event)" />
 				</div>
-
 				<!-- <div class="c-control">
-					<label class="c-label">
-						Đề nghị giao hàng theo MCP
-					</label>
-					
-					
-				</div> -->
+          <label class="c-label">
+            Đề nghị giao hàng theo MCP
+          </label>
+        </div> -->
 				<ion-button (click)="autoCreateShipment()" [disabled]="submitAttempt" color="primary" expand="block" title="{{'Driver allocation based on MCP' | translate}}"
 					>{{'Automatic driver allocation' | translate}}</ion-button
 				>
 			</div>
-
-			<ion-list *ngIf="orderList.length">
+			@if (orderList.length) {
+			<ion-list>
 				<ion-list-header lines="inset">
 					<ion-label color="dark">{{'Not yet assigned' | translate}}</ion-label>
-					<ion-button size="small" (click)="segmentView = 's2'" *ngIf="segmentView == 's1'"> {{'Sort by sale' | translate}} </ion-button>
-					<ion-button size="small" (click)="segmentView = 's1'" *ngIf="segmentView == 's2'"> {{'Sort by route' | translate}} </ion-button>
+					@if (segmentView == 's1') {
+					<ion-button size="small" (click)="segmentView = 's2'"> {{'Sort by sale' | translate}} </ion-button>
+					} @if (segmentView == 's2') {
+					<ion-button size="small" (click)="segmentView = 's1'"> {{'Sort by route' | translate}} </ion-button>
+					}
 				</ion-list-header>
 			</ion-list>
-			<ion-list *ngIf="segmentView == 's1'">
-				<ion-item lines="inset" *ngFor="let i of routeList">
+			} @if (segmentView == 's1') {
+			<ion-list>
+				@for (i of routeList; track i) {
+				<ion-item lines="inset">
 					<ion-label>
 						<h3>{{i.Name}}</h3>
 					</ion-label>
 					<ion-button> {{i.Count}} {{'Order' | translate}} </ion-button>
 				</ion-item>
+				}
 			</ion-list>
-			<ion-list *ngIf="segmentView == 's2'">
-				<ion-item lines="inset" *ngFor="let i of sellerList">
+			} @if (segmentView == 's2') {
+			<ion-list>
+				@for (i of sellerList; track i) {
+				<ion-item lines="inset">
 					<ion-label>
 						<h3>{{i.Name}}</h3>
 					</ion-label>
 					<ion-button> {{i.Count}} {{'Order' | translate}} </ion-button>
 				</ion-item>
+				}
 			</ion-list>
+			}
 		</div>
-
 		<div class="ion-padding ion-margin"></div>
 	</ion-fab>
+	}
 
 	<app-page-title class="ion-padding safe-max-width" [pageConfig]="pageConfig"></app-page-title>
 	<div class="safe-max-width">
@@ -167,19 +165,21 @@
 			</datatable-column>
 
 			<!-- <datatable-column class="col-id" name="Orders" property="OrderCount"></datatable-column>
-			<datatable-column class="col-id" name="Debts" property="DebtCount"></datatable-column>
-			<datatable-column class="col-id" name="Weight" property="ProductWeight"></datatable-column>
-			<datatable-column class="col-id" name="Volume" property="ProductDimensions"></datatable-column> -->
+      <datatable-column class="col-id" name="Debts" property="DebtCount"></datatable-column>
+      <datatable-column class="col-id" name="Weight" property="ProductWeight"></datatable-column>
+      <datatable-column class="col-id" name="Volume" property="ProductDimensions"></datatable-column> -->
 
 			<datatable-column class="col-number bold" format="1.0-0" name="Total" property="OriginalTotalAfterTax"></datatable-column>
 			<datatable-column class="col-status" name="Status" property="IDStatus" filterControlType="ng-select-status" [filterDataSource]="statusList" filterBindValue="Id">
 				<ng-template let-i="row" datatable-cell-template>
-					<ion-badge [color]="i?._Status?.Color" [title]="i?._Status?.Name"> {{i?._Status?.Name | translate}} </ion-badge>
+					<ion-badge [color]="$safeNavigationMigration(i?._Status?.Color)" [title]="$safeNavigationMigration(i?._Status?.Name)">
+						{{$safeNavigationMigration(i?._Status?.Name) | translate}}
+					</ion-badge>
 				</ng-template>
 			</datatable-column>
 		</app-data-table>
 	</div>
-<ion-modal [isOpen]="isOpenVRP" (willDismiss)="onVRPWillDismiss($event)">
+	<ion-modal [isOpen]="isOpenVRP" (willDismiss)="onVRPWillDismiss($event)">
 		<ng-template>
 			<ion-header [translucent]="true" collapse="fade">
 				<ion-toolbar>
@@ -203,7 +203,9 @@
 								interface="popover"
 							>
 								<div slot="label">{{'Select warehouse' | translate}}</div>
-								<ion-select-option *ngFor="let w of warehouseList" [value]="w.Id">{{w.Name}}</ion-select-option>
+								@for (w of warehouseList; track w) {
+								<ion-select-option [value]="w.Id">{{w.Name}}</ion-select-option>
+								}
 							</ion-select>
 						</ion-item>
 						<ion-item>
@@ -216,23 +218,29 @@
 								interface="popover"
 							>
 								<div slot="label">{{'Select delivery vehicles' | translate}}</div>
-								<ion-select-option *ngFor="let v of vehicleList" [value]="v.Id">
+								@for (v of vehicleList; track v) {
+								<ion-select-option [value]="v.Id">
 									<div>{{v.Name}} - {{v.ShipperName}}</div>
 								</ion-select-option>
+								}
 							</ion-select>
 						</ion-item>
 						<ion-item>
 							<ion-icon color="danger" slot="start" [name]="vrpInputDTO.Option.Constraints.Weight != 'None' ? 'barbell' : 'barbell-outline'"></ion-icon>
 							<ion-select placeholder="{{'Select weight constraint' | translate}}" [(ngModel)]="vrpInputDTO.Option.Constraints.Weight" interface="popover">
 								<div slot="label">{{'Weight' | translate}}</div>
-								<ion-select-option *ngFor="let item of constraintTypeList" [value]="item">{{item | translate}}</ion-select-option>
+								@for (item of constraintTypeList; track item) {
+								<ion-select-option [value]="item">{{item | translate}}</ion-select-option>
+								}
 							</ion-select>
 						</ion-item>
 						<ion-item>
 							<ion-icon color="danger" slot="start" [name]="vrpInputDTO.Option.Constraints.Volume != 'None' ? 'cube' : 'cube-outline'"></ion-icon>
 							<ion-select placeholder="{{'Select volume constraint' | translate}}" [(ngModel)]="vrpInputDTO.Option.Constraints.Volume" interface="popover">
 								<div slot="label">{{'Volume' | translate}}</div>
-								<ion-select-option *ngFor="let item of constraintTypeList" [value]="item">{{item | translate}}</ion-select-option>
+								@for (item of constraintTypeList; track item) {
+								<ion-select-option [value]="item">{{item | translate}}</ion-select-option>
+								}
 							</ion-select>
 						</ion-item>
 					</ion-list>
@@ -255,52 +263,59 @@
 							<ion-icon color="danger" slot="start" name="trail-sign"></ion-icon>
 							<ion-select placeholder="{{'Routing strategy' | translate}}" [(ngModel)]="vrpInputDTO.Option.SolutionStrategy" interface="popover">
 								<div slot="label">{{'Routing strategy' | translate}}</div>
-								<ion-select-option *ngFor="let i of strategyList" [value]="i.Code">{{i.Name | translate}}</ion-select-option>
+								@for (i of strategyList; track i) {
+								<ion-select-option [value]="i.Code">{{i.Name | translate}}</ion-select-option>
+								}
 							</ion-select>
 						</ion-item>
 						<ion-item>
 							<ion-icon color="danger" slot="start" [name]="vrpInputDTO.IsReviewVRP?'map':'map-outline'"></ion-icon>
 							<ion-toggle [(ngModel)]="vrpInputDTO.IsReviewVRP">
 								<ion-label>{{'Review route' | translate}}</ion-label>
-								<ion-note *ngIf="vrpInputDTO.IsReviewVRP" class="ion-text-wrap">{{'Review plan on map before creating shipments' | translate}}</ion-note>
+								@if (vrpInputDTO.IsReviewVRP) {
+								<ion-note class="ion-text-wrap">{{'Review plan on map before creating shipments' | translate}}</ion-note>
+								}
 							</ion-toggle>
 						</ion-item>
 						<!-- <ion-item>
-							<ion-icon color="danger" slot="start" [name]="vrpInputDTO.Option.IsUseGoogleAPI ? 'cloud' : 'cloud-offline-outline'"></ion-icon>
-							<ion-toggle [(ngModel)]="vrpInputDTO.Option.IsUseGoogleAPI">
-								<ion-label>{{'Use Google Maps API' | translate}}</ion-label>
-							</ion-toggle>
-						</ion-item>
-						<ion-item>
-							<ion-icon color="danger" slot="start" [name]="vrpInputDTO.Option.IsUseAI ? 'layers' : 'layers-outline'"></ion-icon>
-							<ion-toggle [(ngModel)]="vrpInputDTO.Option.IsUseAI">
-								<ion-label>{{'Use AI suggestion' | translate}}</ion-label>
-							</ion-toggle>
-						</ion-item> -->
+            <ion-icon color="danger" slot="start" [name]="vrpInputDTO.Option.IsUseGoogleAPI ? 'cloud' : 'cloud-offline-outline'"></ion-icon>
+            <ion-toggle [(ngModel)]="vrpInputDTO.Option.IsUseGoogleAPI">
+              <ion-label>{{'Use Google Maps API' | translate}}</ion-label>
+            </ion-toggle>
+          </ion-item>
+          <ion-item>
+            <ion-icon color="danger" slot="start" [name]="vrpInputDTO.Option.IsUseAI ? 'layers' : 'layers-outline'"></ion-icon>
+            <ion-toggle [(ngModel)]="vrpInputDTO.Option.IsUseAI">
+              <ion-label>{{'Use AI suggestion' | translate}}</ion-label>
+            </ion-toggle>
+          </ion-item> -->
 					</ion-list>
 
 					<!-- <div class="ion-margin-horizontal">
-							<ion-note color="medium"> Your comments will be kept anonymous and will only be used to improve the reliability of our products. </ion-note>
-							<pre>{{vrpInputDTO | json}}</pre>
-						</div> -->
+        <ion-note color="medium"> Your comments will be kept anonymous and will only be used to improve the reliability of our products. </ion-note>
+        <pre>{{vrpInputDTO | json}}</pre>
+      </div> -->
 				</div>
 			</ion-content>
 			<ion-footer [translucent]="true" collapse="fade">
 				<ion-toolbar>
 					<div slot="start">
-						<ion-button *ngIf="vrpOutputDTO != null" (click)="openReviewVRP()" fill="outline" color="primary">
+						@if (vrpOutputDTO != null) {
+						<ion-button (click)="openReviewVRP()" fill="outline" color="primary">
 							<ion-icon slot="start" name="map"></ion-icon>
 							{{'View plan on map' | translate}}
 						</ion-button>
+						}
 					</div>
 					<div slot="end">
 						<ion-button (click)="onVRPcancel()" fill="outline">
-							<ion-icon slot="start" name="close" ></ion-icon>
+							<ion-icon slot="start" name="close"></ion-icon>
 							{{'Cancel' | translate}}
 						</ion-button>
 						<ion-button (click)="onVRPConfirm()" [strong]="true" color="success">
 							<ion-icon slot="start" name="flash"></ion-icon>
-							{{'Automated dispatching' | translate}}</ion-button>
+							{{'Automated dispatching' | translate}}</ion-button
+						>
 					</div>
 				</ion-toolbar>
 			</ion-footer>

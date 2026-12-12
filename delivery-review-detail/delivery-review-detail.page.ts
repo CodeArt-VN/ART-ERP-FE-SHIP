@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { Location } from '@angular/common';
@@ -12,6 +12,7 @@ import { ActivatedRoute } from '@angular/router';
 	selector: 'app-delivery-review-detail',
 	templateUrl: 'delivery-review-detail.page.html',
 	styleUrls: ['delivery-review-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class DeliveryReviewDetailPage extends PageBase {

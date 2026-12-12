@@ -1,6 +1,6 @@
 import { Location } from '@angular/common';
-import { Component } from '@angular/core';
-import { AlertController, LoadingController, ModalController, NavController, Platform, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { AlertController, LoadingController, ModalController, NavController, Platform, PopoverController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { BarcodeScannerService } from 'src/app/services/util/barcode-scanner.service';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -11,6 +11,7 @@ import { SHIP_ShipmentService } from '../.services/shipment.service';
 	selector: 'app-delivery',
 	templateUrl: 'delivery.page.html',
 	styleUrls: ['delivery.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class DeliveryPage extends PageBase {

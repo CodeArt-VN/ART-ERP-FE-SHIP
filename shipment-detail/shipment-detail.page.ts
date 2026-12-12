@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
-import { NavController, ModalController, LoadingController, AlertController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, LoadingController, AlertController, PopoverController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -18,6 +18,7 @@ import { SHIP_ShipmentService } from '../.services/shipment.service';
 	selector: 'app-shipment-detail',
 	templateUrl: './shipment-detail.page.html',
 	styleUrls: ['./shipment-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ShipmentDetailPage extends PageBase {
@@ -138,17 +139,17 @@ export class ShipmentDetailPage extends PageBase {
 			//   });
 
 			let lockedStatus = [
-				319,//Đã giao hàng
-				307,//Khách hẹn giao lại
-				308,//Không liên lạc được
+				319, //Đã giao hàng
+				307, //Khách hẹn giao lại
+				308, //Không liên lạc được
 				309, //Khách không nhận do hàng lỗi
 				310, //Khách không nhận do giá
 				311, //Khách không nhận
 				312, //Khách không nhận do khách hết tiền
-				313 //Không giao được - lý do khác
-			]
+				313, //Không giao được - lý do khác
+			];
 
-			this.item.Orders.forEach((d) => {	
+			this.item.Orders.forEach((d) => {
 				//check locked SO by IDStatusShipmentDetail
 				if (lockedStatus.includes(d.IDStatusShipmentDetail)) {
 					d._locked = true;
@@ -558,7 +559,7 @@ export class ShipmentDetailPage extends PageBase {
 	}
 
 	reopenOrder(id) {
-		let dto = {Id: this.item.Id, ShipmentOrder: [{Id: id}]};
+		let dto = { Id: this.item.Id, ShipmentOrder: [{ Id: id }] };
 
 		this.pageProvider
 			.reopenOrder(dto)
@@ -568,7 +569,6 @@ export class ShipmentDetailPage extends PageBase {
 			})
 			.catch((err) => {
 				this.env.showMessage('Cannot reopen order, please try again. ' + err.message, 'danger');
-
 			});
 	}
 }

@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { BRA_BranchProvider, SALE_OrderProvider, WMS_OutboundOrderProvider } from 'src/app/services/static/services.service';
@@ -12,6 +12,7 @@ import QRCode from 'qrcode';
 	selector: 'app-shipment-map',
 	templateUrl: 'shipment-map.page.html',
 	styleUrls: ['shipment-map.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ShipmentMapPage extends PageBase {
@@ -90,28 +91,33 @@ export class ShipmentMapPage extends PageBase {
 
 							//add all shipmnet.SaleOrders to mapData
 							if (shipment.SaleOrders || shipment.DebtOrders) {
-								shipment.DebtOrders.forEach((i) => {i._isDebt = true;});
-								let orders = [...(shipment.SaleOrders || []), ...(shipment.DebtOrders || [])];
-								orders.map((m) => {
-									return {
-										Id: m.Id,
-										Address: m.Address,
-										Color: shipment._color,
-										Title: shipment.Vehicle,
-										Subtitle: shipment.Shiper,
-										Content:
-											'<b>' +
-											m.Customer + (m._isDebt ? ' (Debt)' : '') +
-											'</b><br>' +
-											[m.Address.Contact, m.Address.Phone1, m.Address.Phone2].filter((part) => part && part.trim()).join(', ') +
-											'<br>' +
-											(m.Address.AddressLine1 ? m.Address.AddressLine1 + '<br>' : '') +
-											(m.Address.AddressLine2 ? m.Address.AddressLine2 + '<br>' : '') +
-											[m.Address.Ward, m.Address.District, m.Address.Province, m.Address.Country].filter((part) => part && part.trim()).join(', '),
-									};
-								}).forEach((i) => {
-									this.mapData.push(i);
+								shipment.DebtOrders.forEach((i) => {
+									i._isDebt = true;
 								});
+								let orders = [...(shipment.SaleOrders || []), ...(shipment.DebtOrders || [])];
+								orders
+									.map((m) => {
+										return {
+											Id: m.Id,
+											Address: m.Address,
+											Color: shipment._color,
+											Title: shipment.Vehicle,
+											Subtitle: shipment.Shiper,
+											Content:
+												'<b>' +
+												m.Customer +
+												(m._isDebt ? ' (Debt)' : '') +
+												'</b><br>' +
+												[m.Address.Contact, m.Address.Phone1, m.Address.Phone2].filter((part) => part && part.trim()).join(', ') +
+												'<br>' +
+												(m.Address.AddressLine1 ? m.Address.AddressLine1 + '<br>' : '') +
+												(m.Address.AddressLine2 ? m.Address.AddressLine2 + '<br>' : '') +
+												[m.Address.Ward, m.Address.District, m.Address.Province, m.Address.Country].filter((part) => part && part.trim()).join(', '),
+										};
+									})
+									.forEach((i) => {
+										this.mapData.push(i);
+									});
 							}
 						}
 

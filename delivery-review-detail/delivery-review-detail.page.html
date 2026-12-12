@@ -19,7 +19,8 @@
 
 <ion-content [fullscreen]="true" appScrollbarTheme appPrintFix class="A4 left" [ngClass]="{withFeature: pageConfig.isShowFeature}">
 	<div style="overflow: auto">
-		<section class="sheet rpt" *ngFor="let s of sheets">
+		@for (s of sheets; track s) {
+		<section class="sheet rpt">
 			<table>
 				<thead>
 					<tr>
@@ -47,43 +48,41 @@
 										</tr>
 									</tbody>
 								</table>
-
 								<table class="rpt-header rpt-nvgh-header" cellpadding="0" cellspacing="0">
 									<tbody>
 										<tr>
 											<td class="head-c1">{{'Shipper' | translate}}:</td>
 											<td class="bol">
-												{{s.ShipperName}}
-												<span *ngIf="s.ShipperPhone"> - {{s.ShipperPhone}}</span>
-												- {{s.Vehicle}} - {{'SH' | translate}}: {{s.Id}}
+												{{s.ShipperName}} @if (s.ShipperPhone) {
+												<span> - {{s.ShipperPhone}}</span>
+												} - {{s.Vehicle}} - {{'SH' | translate}}: {{s.Id}}
 											</td>
 										</tr>
 										<tr>
 											<td class="head-c1">{{'Delivery order' | translate}}:</td>
 											<td class="bol">
-												{{s.ShipmentOrder.length}} {{'Order' | translate}} =>
-
-												<span *ngIf="s.NumberOfUndoneOrder">
-													{{s.NumberOfUndoneOrder}} {{'undelivered order' | translate}} ({{s.TotalOfUndoneOrderText}})
+												{{s.ShipmentOrder.length}} {{'Order' | translate}} => @if (s.NumberOfUndoneOrder) {
+												<span> {{s.NumberOfUndoneOrder}} {{'undelivered order' | translate}} ({{s.TotalOfUndoneOrderText}}) </span>
+												} @if (s.NumberOfDoneOrder) {
+												<span>
+													{{s.NumberOfDoneOrder}} {{'Delivered order' | translate}} ({{s.TotalOfCashOrderText}} {{'Cash on hand' | translate}}@if
+													(s.TotalOfNewDebtOrder) {
+													<span> {{s.TotalOfNewDebtOrderText}} {{'Debts' | translate}}</span>
+													})
 												</span>
-												<span *ngIf="s.NumberOfDoneOrder">
-													{{s.NumberOfDoneOrder}} {{'Delivered order' | translate}} ({{s.TotalOfCashOrderText}} {{'Cash on hand' | translate}}<span
-														*ngIf="s.TotalOfNewDebtOrder"
-													>
-														{{s.TotalOfNewDebtOrderText}} {{'Debts' | translate}}</span
-													>)
-												</span>
+												}
 											</td>
 										</tr>
-										<tr *ngIf="s.ShipmentDebt.length">
+										@if (s.ShipmentDebt.length) {
+										<tr>
 											<td class="head-c1">{{'Debt note' | translate}}:</td>
 											<td class="bol">
 												{{s.NumberOfReceivedDebt}}/{{s.NumberOfDebt}} {{'Debt note' | translate}} ({{s.TotalOfReceivedDebtText}} / {{s.TotalOfDebtText}})
 											</td>
 										</tr>
+										}
 									</tbody>
 								</table>
-
 								<div class="ds-san-pham">
 									<table cellpadding="0" cellspacing="0">
 										<tbody>
@@ -95,7 +94,6 @@
 												<td rowspan="2">
 													<div class="ten-sp min">{{'Product name' | translate}}</div>
 												</td>
-
 												<td class="cen" rowspan="2">{{'Unit' | translate}}</td>
 												<td class="cen" colspan="2">{{'Quantity' | translate}}</td>
 												<td class="cen tien" colspan="2">{{'Amount' | translate}}</td>
@@ -107,15 +105,16 @@
 												<td class="num tien">{{'Remaining debt' | translate}}</td>
 											</tr>
 										</tbody>
-
-										<tbody class="break-guard" *ngFor="let o of s.ShipmentOrder; let idx = index; ">
-											<tr class="odd" *ngFor="let l of o.SaleOrder.OrderLines; let jdx = index; ">
-												<td class="" [attr.rowspan]="o.SaleOrder.OrderLines.length" *ngIf="jdx == 0">
+										@for (o of s.ShipmentOrder; track o; let idx = $index) {
+										<tbody class="break-guard">
+											@for (l of o.SaleOrder.OrderLines; track l; let jdx = $index) {
+											<tr class="odd">
+												@if (jdx == 0) {
+												<td class="" [attr.rowspan]="o.SaleOrder.OrderLines.length">
 													<div class="ma-hd">
 														<a [href]="'#/'+'sale-order/'+o.SaleOrder.Id" (click)="nav('sale-order/'+o.SaleOrder.Id,'forward')"
 															>{{'Order' | translate}}: #<span class="big">{{o.SaleOrder.Id}}</span></a
 														>
-
 														<!-- <span (click)="nav('sale-order/'+o.SaleOrder.Id,'forward')" >Đơn: <span class="big">{{o.SaleOrder.Id}}</span></span> -->
 														<div>{{o.SaleOrder.Customer.Name}}</div>
 														<div>
@@ -132,56 +131,61 @@
 														<span><i>{{o.Remark}}</i></span>
 													</div>
 												</td>
-
+												}
 												<td class="cen">{{l.STT}}</td>
 												<td>
 													<div class="ten-sp min"><b>{{l.ItemCode}}</b> - {{l.ItemName}}</div>
 												</td>
-
 												<td class="cen">{{l.UoMName}}</td>
 												<td class="num">
-													<span *ngIf="l.Quantity">{{l.Quantity}}</span>
+													@if (l.Quantity) {
+													<span>{{l.Quantity}}</span>
+													}
 												</td>
 												<td [ngClass]="{big: l.Quantity != l.ShippedQuantity }">
 													<span>{{l.ShippedQuantity}}</span>
 												</td>
-
+												@if (jdx == 0) {
 												<td
 													class="num tien"
 													[ngClass]="{big: o.SaleOrder.OriginalTotalAfterTax != o.SaleOrder.TotalAfterTax }"
 													[attr.rowspan]="o.SaleOrder.OrderLines.length"
-													*ngIf="jdx == 0"
 												>
-													<span *ngIf="o.Received">{{o.ReceivedText}}</span>
+													@if (o.Received) {
+													<span>{{o.ReceivedText}}</span>
+													}
 												</td>
+												} @if (jdx == 0) {
 												<td
 													class="num tien"
 													[ngClass]="{big: o.SaleOrder.OriginalTotalAfterTax != o.SaleOrder.TotalAfterTax }"
 													[attr.rowspan]="o.SaleOrder.OrderLines.length"
-													*ngIf="jdx == 0"
 												>
-													<span *ngIf="o.Debt">{{o.DebtText}}</span>
+													@if (o.Debt) {
+													<span>{{o.DebtText}}</span>
+													}
 												</td>
+												}
 											</tr>
+											}
 										</tbody>
-
+										}
 										<!-- <tr class="head">
-											<td colspan="6" class="num tien">
-												<div><span></span></div>
-											</td>
-											
-											<td class="num tien"><span>{{s.TotalOfCashOrderText}}</span></td>
-											<td class="num tien"><span>{{s.TotalOfNewDebtOrderText}}</span></td>
-										</tr> -->
-
-										<tbody class="break-guard" *ngIf="s.ShipmentDebt.length">
+                          <td colspan="6" class="num tien">
+                            <div><span></span></div>
+                          </td>
+                          <td class="num tien"><span>{{s.TotalOfCashOrderText}}</span></td>
+                          <td class="num tien"><span>{{s.TotalOfNewDebtOrderText}}</span></td>
+                        </tr> -->
+										@if (s.ShipmentDebt.length) {
+										<tbody class="break-guard">
 											<tr class="head">
 												<td colspan="8">
 													<div class="cen">{{'Debt note' | translate}}</div>
 												</td>
 											</tr>
-
-											<tr class="odd" *ngFor="let o of s.ShipmentDebt; let idx = index; ">
+											@for (o of s.ShipmentDebt; track o; let idx = $index) {
+											<tr class="odd">
 												<td class="num">
 													<div class="ma-hd">
 														<span>{{'Order' | translate}}: {{o.SaleOrder.Id}}</span>
@@ -191,44 +195,44 @@
 														<span><i>{{o.Remark}}</i></span>
 													</div>
 												</td>
-
 												<td class="cen">{{idx+1}}</td>
-
 												<td colspan="4" class="num tien">
 													<div>
 														<span>{{o.DebtText}}</span>
 													</div>
 												</td>
-
 												<td class="num tien">
-													<span *ngIf="o.Received">{{o.ReceivedText}}</span>
+													@if (o.Received) {
+													<span>{{o.ReceivedText}}</span>
+													}
 												</td>
 												<td class="num tien">
-													<span *ngIf="o.RemainingDebt">{{o.RemainingDebtText}}</span>
+													@if (o.RemainingDebt) {
+													<span>{{o.RemainingDebtText}}</span>
+													}
 												</td>
 											</tr>
-
+											}
 											<!-- <tr class="head">
-												<td colspan="6" class="num tien">
-													<div><span>Tổng: {{s.TotalOfDebtText}}</span></div>
-												</td>
-												
-												<td class="num tien"><span>{{s.TotalOfReceivedDebtText}}</span></td>
-												<td class="num tien"><span></span></td>
-											</tr> -->
+                            <td colspan="6" class="num tien">
+                              <div><span>Tổng: {{s.TotalOfDebtText}}</span></div>
+                            </td>
+                            <td class="num tien"><span>{{s.TotalOfReceivedDebtText}}</span></td>
+                            <td class="num tien"><span></span></td>
+                          </tr> -->
 										</tbody>
-
+										}
 										<!-- oven -->
 									</table>
 								</div>
-
 								<div class="no-break-page">
 									<table cellpadding="0" cellspacing="0">
 										<tbody>
 											<tr>
 												<td class="">
 													<div class="line2">
-														{{'All parties please carefully check the doccuments' | translate}} &amp; {{'goods before leaving the warehouse' | translate}}
+														{{'All parties please carefully check the doccuments' | translate}} &amp; {{'goods before leaving the warehouse' |
+														translate}}
 														<br />
 														{{'Distributor will be held accountable for addressing further complaints' | translate}}
 													</div>
@@ -236,7 +240,6 @@
 											</tr>
 										</tbody>
 									</table>
-
 									<table class="chu-ky" cellpadding="0" cellspacing="0">
 										<tbody>
 											<tr>
@@ -264,7 +267,6 @@
 						</td>
 					</tr>
 				</tbody>
-
 				<tfoot>
 					<tr>
 						<td>
@@ -274,8 +276,8 @@
 				</tfoot>
 			</table>
 		</section>
-
-		<section class="sheet rpt" *ngFor="let s of sheets">
+		} @for (s of sheets; track s) {
+		<section class="sheet rpt">
 			<table>
 				<thead>
 					<tr>
@@ -303,19 +305,18 @@
 										</tr>
 									</tbody>
 								</table>
-
 								<table class="rpt-header rpt-nvgh-header" cellpadding="0" cellspacing="0">
 									<tbody>
 										<tr>
 											<td class="head-c1">{{'Shipper' | translate}}:</td>
 											<td class="bol">
-												{{s.Vehicle}} - {{s.ShipperName}}
-												<span *ngIf="s.ShipperPhone"> - {{s.ShipperPhone}}</span>
+												{{s.Vehicle}} - {{s.ShipperName}} @if (s.ShipperPhone) {
+												<span> - {{s.ShipperPhone}}</span>
+												}
 											</td>
 										</tr>
 									</tbody>
 								</table>
-
 								<div class="ds-san-pham">
 									<table cellpadding="0" cellspacing="0">
 										<tbody>
@@ -329,36 +330,46 @@
 												<td style="width: 70px" class="num">{{'Box' | translate}}</td>
 												<td style="width: 70px" class="num">{{'LCL' | translate}}</td>
 											</tr>
-
-											<ng-container *ngFor="let i of s.Items; let idx = index; ">
-												<tr *ngFor="let uom of i.UoMs; let gdx = index; ">
-													<td [attr.rowspan]="i.UoMs.length" *ngIf="gdx == 0">
-														<div>
-															<b *ngIf="i.ItemCode">{{i.ItemCode}}</b><b *ngIf="!i.ItemCode">{{i.IDItem}}</b>
-															- {{i.ItemName}}
-														</div>
-													</td>
-													<td class="num big" *ngIf="uom.IDUoM == 0">
-														<span *ngIf="uom.InventoryQuantity">{{uom.InventoryQuantity}}</span>
-													</td>
-													<td class="num big" *ngIf="uom.IDUoM == 0">
-														<span *ngIf="uom.BaseQuantity"> {{uom.BaseQuantity}} </span>
-													</td>
-
-													<td colspan="2" class="ion-text-center big" *ngIf="uom.IDUoM != 0">{{uom.Quantity}} {{uom.UoMName}}</td>
-												</tr>
-											</ng-container>
+											@for (i of s.Items; track i; let idx = $index) { @for (uom of i.UoMs; track uom; let gdx = $index) {
+											<tr>
+												@if (gdx == 0) {
+												<td [attr.rowspan]="i.UoMs.length">
+													<div>
+														@if (i.ItemCode) {
+														<b>{{i.ItemCode}}</b>
+														}@if (!i.ItemCode) {
+														<b>{{i.IDItem}}</b>
+														} - {{i.ItemName}}
+													</div>
+												</td>
+												} @if (uom.IDUoM == 0) {
+												<td class="num big">
+													@if (uom.InventoryQuantity) {
+													<span>{{uom.InventoryQuantity}}</span>
+													}
+												</td>
+												} @if (uom.IDUoM == 0) {
+												<td class="num big">
+													@if (uom.BaseQuantity) {
+													<span> {{uom.BaseQuantity}} </span>
+													}
+												</td>
+												} @if (uom.IDUoM != 0) {
+												<td colspan="2" class="ion-text-center big">{{uom.Quantity}} {{uom.UoMName}}</td>
+												}
+											</tr>
+											} }
 										</tbody>
 									</table>
 								</div>
-
 								<div class="no-break-page">
 									<table cellpadding="0" cellspacing="0">
 										<tbody>
 											<tr>
 												<td class="">
 													<div class="line2">
-														{{'All parties please carefully check the doccuments' | translate}} &amp; {{'goods before leaving the warehouse' | translate}}
+														{{'All parties please carefully check the doccuments' | translate}} &amp; {{'goods before leaving the warehouse' |
+														translate}}
 														<br />
 														{{'Distributor will be held accountable for addressing further complaints' | translate}}
 													</div>
@@ -366,7 +377,6 @@
 											</tr>
 										</tbody>
 									</table>
-
 									<table class="chu-ky" cellpadding="0" cellspacing="0">
 										<tbody>
 											<tr>
@@ -394,7 +404,6 @@
 						</td>
 					</tr>
 				</tbody>
-
 				<tfoot>
 					<tr>
 						<td>
@@ -404,5 +413,6 @@
 				</tfoot>
 			</table>
 		</section>
+		}
 	</div>
 </ion-content>

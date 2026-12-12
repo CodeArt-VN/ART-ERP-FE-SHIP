@@ -1,7 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
-import { NavController, AlertController, PopoverController } from '@ionic/angular';
+import { NavController, AlertController, PopoverController } from '@ionic/angular/lazy';
 import { lib } from 'src/app/services/static/global-functions';
 import { PopoverPage } from '../../SYS/popover/popover.page';
 import { SHIP_ShipmentService } from '../.services/shipment.service';
@@ -11,6 +11,7 @@ import { EVENT_TYPE } from 'src/app/services/static/event-type';
 	selector: 'app-delivery-review',
 	templateUrl: './delivery-review.page.html',
 	styleUrls: ['./delivery-review.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class DeliveryReviewPage extends PageBase {
@@ -342,17 +343,15 @@ export class DeliveryReviewPage extends PageBase {
 			LostRemark: LostRemark,
 		};
 
-		this.pageProvider
-			.shipmentFinished(i.Id, data)
-			.then((resp: any) => {
-				if (resp.Error) {
-					console.log(resp);
-				}
-				this.submitAttempt = false;
-				this.env.showMessage('Cash received', 'success');
-				i.Status.Id = 328;
-				this.item.NumberOfDoneVehicle = this.items.filter((i) => i.Status.Id == 328).length;
-			});
+		this.pageProvider.shipmentFinished(i.Id, data).then((resp: any) => {
+			if (resp.Error) {
+				console.log(resp);
+			}
+			this.submitAttempt = false;
+			this.env.showMessage('Cash received', 'success');
+			i.Status.Id = 328;
+			this.item.NumberOfDoneVehicle = this.items.filter((i) => i.Status.Id == 328).length;
+		});
 	}
 
 	currentPopover = null;

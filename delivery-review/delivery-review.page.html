@@ -1,37 +1,39 @@
 <ion-header [translucent]="true">
-	<ion-toolbar *ngIf="!pageConfig.isShowSearch">
+	@if (!pageConfig.isShowSearch) {
+	<ion-toolbar>
 		<ion-buttons slot="start">
 			<ion-button color="dark"> {{'Cash transfer' | translate}} </ion-button>
 		</ion-buttons>
-
 		<ion-buttons slot="end">
 			<ion-chip outline="true" color="primary" (click)="presentPopover($event)">
 				<ion-icon name="calendar-outline"></ion-icon>
 				<ion-label color="medium">{{query.DeliveryDate}}</ion-label>
 			</ion-chip>
-
 			<ion-button class="hide-small" (click)="refresh()" title="{{'Refresh' | translate}}">
 				<ion-icon slot="icon-only" name="reload-outline"></ion-icon>
 			</ion-button>
-
 			<ion-button class="hide-small" title="{{'Data filter' | translate}}">
 				<ion-icon slot="icon-only" name="list-circle-outline"></ion-icon>
 			</ion-button>
 		</ion-buttons>
 	</ion-toolbar>
+	}
 </ion-header>
 
 <ion-content [fullscreen]="true" appScrollbarTheme class="ion-padding">
 	<app-page-message [itemsLength]="items.length" [showSpinner]="pageConfig.showSpinner"></app-page-message>
 
 	<div class="main-view">
-		<div class="row-1" *ngIf="items.length">
+		@if (items.length) {
+		<div class="row-1">
 			<div class="col-1">
 				<div class="c-box">
-					<app-e-chart *ngIf="chartView=='doanhThu'" [chartOption]="chartOption" chartType="manual"></app-e-chart>
-					<app-e-chart *ngIf="chartView=='congno'" [chartOption]="chartOption" chartType="manual"></app-e-chart>
+					@if (chartView=='doanhThu') {
+					<app-e-chart [chartOption]="chartOption" chartType="manual"></app-e-chart>
+					} @if (chartView=='congno') {
+					<app-e-chart [chartOption]="chartOption" chartType="manual"></app-e-chart>
+					}
 				</div>
-
 				<div class="btn-change-chart">
 					<ion-segment [(ngModel)]="chartView" (ionChange)="buildChart();">
 						<ion-segment-button value="doanhThu">
@@ -44,7 +46,8 @@
 				</div>
 			</div>
 			<div class="col-2">
-				<div class="table-contain" *ngIf="item">
+				@if (item) {
+				<div class="table-contain">
 					<ion-grid>
 						<ion-row>
 							<ion-col>
@@ -82,7 +85,6 @@
 									</section>
 								</div>
 							</ion-col>
-
 							<ion-col>
 								<div>
 									<section class="table data-table">
@@ -126,10 +128,11 @@
 						</ion-row>
 					</ion-grid>
 				</div>
+				}
 			</div>
 		</div>
-
-		<div class="row-full shadow" *ngIf="items.length && pageConfig.showSpinner==false">
+		} @if (items.length && pageConfig.showSpinner==false) {
+		<div class="row-full shadow">
 			<div class="table-contain table-contain-main">
 				<section class="table">
 					<header class="bold">
@@ -138,7 +141,6 @@
 						<div class="col3 cell">{{'Total cash on hand' | translate}}</div>
 						<div class="col1 cell">{{'New debt' | translate}}</div>
 						<div class="col1 cell">{{'Old debt' | translate}}</div>
-
 						<div class="col3 cell ion-hide-sm-down">{{'Cash revenue' | translate}}</div>
 						<div class="col3 cell ion-hide-sm-down">{{'Sales receivable' | translate}}</div>
 						<div class="col3 cell ion-hide-sm-down">{{'Debt collected' | translate}}</div>
@@ -148,45 +150,39 @@
 						<div class="col1 cell ion-hide-sm-down">{{'100% returned' | translate}}</div>
 						<div class="col3 cell ion-hide-sm-down">{{'Returned goods value' | translate}}</div>
 					</header>
-					<ng-container *ngFor="let i of items; let j = index;">
-						<div class="row" [ngClass]="{odd: j % 2 != 0}">
-							<div class="col-status cell cell-btn ion-hide-sm-down">
-								<span class="bar-holder" *ngIf="i.Status.Id != 329">
-									<ion-text class="bar-title" [color]="i.Status.Color">{{i.Status.Name}}</ion-text>
-									<span
-										class="bar"
-										[ngClass]="{active: s.Id==i.Status.Id}"
-										[ngStyle]="{'background-color': 'var(--ion-color-'+s.Color+')'}"
-										*ngFor="let s of statusList"
-										[title]="s.Name"
-									></span>
-								</span>
-								<ion-button class="small-btn" (click)="confirm(i)" *ngIf="i.Status.Id == 329 && pageConfig.canReceiveMoney" size="small"
-									>{{'Receive' | translate}}</ion-button
-								>
-							</div>
-							<div class="col2 cell">
-								<a class="data-title bold" [routerLink]="['/delivery-review/'+i.Id]" (click)="showDetail(i)">
-									{{i.Vehicle}}
-									<small>{{i.DeliveryTime}}</small>
-								</a>
-							</div>
-							<div class="col3 cell">{{i.TotalOfCashText}}</div>
-							<div class="col1 cell">{{i.NumberOfNewDebt}}</div>
-							<div class="col1 cell">{{i.NumberOfRemainingDebt}}</div>
-
-							<div class="col3 cell ion-hide-sm-down">{{i.TotalOfCashOrderText}}</div>
-							<div class="col3 cell ion-hide-sm-down">{{i.TotalOfDebtOrderText}}</div>
-
-							<div class="col3 cell ion-hide-sm-down">{{i.TotalOfReceivedDebtText}}</div>
-							<div class="col3 cell ion-hide-sm-down">{{i.TotalRemainingDebtText}}</div>
-
-							<div class="col1 cell ion-hide-sm-down">{{i.NumberOfUndoneOrder}}</div>
-							<div class="col3 cell ion-hide-sm-down">{{i.TotalOfUndoneOrderText}}</div>
-							<div class="col1 cell ion-hide-sm-down">{{i.NumberOfFailOrder}}</div>
-							<div class="col3 cell ion-hide-sm-down">{{i.TotalOfReturnProductText}}</div>
+					@for (i of items; track i; let j = $index) {
+					<div class="row" [ngClass]="{odd: j % 2 != 0}">
+						<div class="col-status cell cell-btn ion-hide-sm-down">
+							@if (i.Status.Id != 329) {
+							<span class="bar-holder">
+								<ion-text class="bar-title" [color]="i.Status.Color">{{i.Status.Name}}</ion-text>
+								@for (s of statusList; track s) {
+								<span class="bar" [ngClass]="{active: s.Id==i.Status.Id}" [ngStyle]="{'background-color': 'var(--ion-color-'+s.Color+')'}" [title]="s.Name"></span>
+								}
+							</span>
+							} @if (i.Status.Id == 329 && pageConfig.canReceiveMoney) {
+							<ion-button class="small-btn" (click)="confirm(i)" size="small">{{'Receive' | translate}}</ion-button>
+							}
 						</div>
-					</ng-container>
+						<div class="col2 cell">
+							<a class="data-title bold" [routerLink]="['/delivery-review/'+i.Id]" (click)="showDetail(i)">
+								{{i.Vehicle}}
+								<small>{{i.DeliveryTime}}</small>
+							</a>
+						</div>
+						<div class="col3 cell">{{i.TotalOfCashText}}</div>
+						<div class="col1 cell">{{i.NumberOfNewDebt}}</div>
+						<div class="col1 cell">{{i.NumberOfRemainingDebt}}</div>
+						<div class="col3 cell ion-hide-sm-down">{{i.TotalOfCashOrderText}}</div>
+						<div class="col3 cell ion-hide-sm-down">{{i.TotalOfDebtOrderText}}</div>
+						<div class="col3 cell ion-hide-sm-down">{{i.TotalOfReceivedDebtText}}</div>
+						<div class="col3 cell ion-hide-sm-down">{{i.TotalRemainingDebtText}}</div>
+						<div class="col1 cell ion-hide-sm-down">{{i.NumberOfUndoneOrder}}</div>
+						<div class="col3 cell ion-hide-sm-down">{{i.TotalOfUndoneOrderText}}</div>
+						<div class="col1 cell ion-hide-sm-down">{{i.NumberOfFailOrder}}</div>
+						<div class="col3 cell ion-hide-sm-down">{{i.TotalOfReturnProductText}}</div>
+					</div>
+					}
 					<div class="row sum ion-hide-sm-down">
 						<div class="col-status cell"></div>
 						<div class="col2 cell">{{'Total' | translate}}</div>
@@ -205,5 +201,6 @@
 				</section>
 			</div>
 		</div>
+		}
 	</div>
 </ion-content>
